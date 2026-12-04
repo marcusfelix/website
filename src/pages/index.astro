@@ -10,7 +10,7 @@ const postModules = await import.meta.glob<{ frontmatter: { title: string; creat
 const posts = Object.values(postModules).sort((a, b) => new Date(b.frontmatter.created).getTime() - new Date(a.frontmatter.created).getTime());
 ---
 
-<Layout>
+<Layout type="profile">
 	<section class="flex flex-col gap-20">
 		<main class="flex flex-col justify-center">
 			<Hero>
@@ -33,9 +33,9 @@ const posts = Object.values(postModules).sort((a, b) => new Date(b.frontmatter.c
 			<div class="grid grid-cols-1 md:grid-cols-4 border gap-px border-foreground-200 bg-foreground-200 rounded-xl overflow-hidden">
 				<GridCell
 					index={1}
-					title="Muun GmbH"
+					title="Just Dice GmbH"
 					subtitle="Work"
-					url="https://muun.studio"
+					url="https://justdice.io"
 				/>
 				<GridCell
 					index={2}	
@@ -50,7 +50,7 @@ const posts = Object.values(postModules).sort((a, b) => new Date(b.frontmatter.c
 				/>
 				<GridCell
 					index={4}
-					title="German A2"
+					title="German B1"
 					subtitle="Learning"
 					url="https://www.vhs-hamburg.de/"
 				/>

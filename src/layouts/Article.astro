@@ -1,5 +1,6 @@
 ---
 import Layout from "./Layout.astro";
+import { SITE, personSchema } from "../includes/site";
 import {
     IconBrandTwitter,
     IconBrandFacebook,
@@ -7,9 +8,41 @@ import {
 } from "@tabler/icons-preact";
 
 const { frontmatter } = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const publishedTime = frontmatter.created ? new Date(frontmatter.created).toISOString() : undefined;
+const isOwnArticle = !frontmatter.author || frontmatter.author === SITE.name;
+const description = frontmatter.description || `${frontmatter.title} — an article by ${frontmatter.author ?? SITE.name}.`;
+
+const articleSchema = {
+    "@type": "BlogPosting",
+    "@id": `${canonical}#article`,
+    headline: frontmatter.title,
+    description,
+    datePublished: publishedTime,
+    url: canonical,
+    mainEntityOfPage: canonical,
+    image: frontmatter.image?.url ? new URL(frontmatter.image.url, SITE.url).href : undefined,
+    keywords: frontmatter.tags?.join(", "),
+    inLanguage: "en",
+    author: isOwnArticle
+        ? { "@id": personSchema["@id"] }
+        : { "@type": "Person", name: frontmatter.author },
+    publisher: { "@id": personSchema["@id"] },
+};
 ---
 
-<Layout title={frontmatter.title}>
+<Layout
+    title={frontmatter.title}
+    description={description}
+    image={frontmatter.image?.url}
+    imageAlt={frontmatter.image?.alt}
+    type="article"
+    publishedTime={publishedTime}
+    author={isOwnArticle ? SITE.fullName : frontmatter.author}
+    tags={frontmatter.tags}
+    jsonLd={articleSchema}
+>
     <section class="flex flex-col gap-20">
         {frontmatter.image && (
             <div class="container mx-auto">
