@@ -5,7 +5,7 @@ export const SITE = {
   firstName: "Marcus Vinicius",
   lastName: "Felix Oliveira",
   jobTitle: "Product Engineer",
-  title: "Marcus Felix (Marcus Vinicius Felix Oliveira) — Product Engineer",
+  title: "Marcus Felix",
   keywords: ["Marcus Felix", "Marcus Vinicius Felix Oliveira", "Marcus Vinicius Felix", "Product Engineer", "Just Dice"],
   description:
     "Marcus Vinicius Felix Oliveira (Marcus Felix) is a Product Engineer at Just Dice GmbH, building digital products from design to implementation. Articles, projects and notes.",
