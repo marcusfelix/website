@@ -5,7 +5,8 @@
 <div class="flex flex-col md:flex-row gap-8 w-full" id="hero-container">
     <div class="w-full md:w-1/2">
         <h1 class="flex-1 font-bold text-6xl md:text-8xl text-foreground-900">
-            <span id="hero-text"></span><span id="hero-cursor" class="blink">_</span>
+            <span class="sr-only">Marcus Felix (Marcus Vinicius Felix Oliveira) — Product Engineer</span>
+            <span aria-hidden="true"><span id="hero-text"></span><span id="hero-cursor" class="blink">_</span></span>
         </h1>
     </div>
     <div class="flex gap-4 flex-col-reverse md:flex-col w-full md:w-1/2 min-w-0">
@@ -37,7 +38,7 @@
         "Hi, I'm Marcus Felix",
         "Tutorial on how to destroy the earth",
         "Why are creative people so weird?",
-        "Steely Dan fusion rock with jazz",,
+        "Steely Dan fusion rock with jazz",
         "Barney is a cool dinosaur",
     ] as string[];
 
@@ -106,29 +107,49 @@
         if (rerunIcon) rerunIcon.classList.remove("animate-spin");
     };
 
-    const handleRunCode = async () => {
-        if (isTyping) return;
-        
-        const nextIndex = starterIndex % trainData.length;
-        const starter = getFirstThreeWords(trainData[nextIndex]);
-        
-        setStarterBadge(starter);
-        const prediction = parrot.complete(starter, 5);
-        
-        await clear();
-        await type(prediction);
-        
-        starterIndex = nextIndex + 1;
+    const LOOP_DELAY = 4000;
+    let loopTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const scheduleNext = () => {
+        clearTimeout(loopTimer);
+        loopTimer = setTimeout(() => {
+            // Don't burn cycles while the tab is in the background
+            if (document.hidden) return;
+            handleRunCode();
+        }, LOOP_DELAY);
     };
 
+    const handleRunCode = async () => {
+        if (isTyping) return;
+        clearTimeout(loopTimer);
+
+        const nextIndex = starterIndex % trainData.length;
+        const starter = getFirstThreeWords(trainData[nextIndex]);
+
+        setStarterBadge(starter);
+        const prediction = parrot.complete(starter, 5);
+
+        await clear();
+        await type(prediction);
+
+        starterIndex = nextIndex + 1;
+        scheduleNext();
+    };
+
+    // Re-run skips the wait and generates the next one right away
     if (rerunBtn) {
         rerunBtn.addEventListener("click", handleRunCode);
     }
 
-    // Initial load: start with the first starter
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && !isTyping) scheduleNext();
+    });
+
+    // Initial load: start with the first starter, then loop forever
     const firstStarter = getFirstThreeWords(trainData[0]);
     setStarterBadge(firstStarter);
     type(parrot.complete(firstStarter, 3)).then(() => {
         starterIndex = 1;
+        scheduleNext();
     });
 </script>

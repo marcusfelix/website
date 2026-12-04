@@ -6,7 +6,7 @@ const postModules = await import.meta.glob<{ frontmatter: { title: string; creat
 const posts = Object.values(postModules).sort((a, b) => new Date(b.frontmatter.created).getTime() - new Date(a.frontmatter.created).getTime());
 ---
 
-<Layout title="Articles — Marcus Felix">
+<Layout title="Articles" description="Articles by Marcus Vinicius Felix Oliveira (Marcus Felix) on product development, design, technology and AI.">
 	<section class="flex flex-col gap-10">
 		<h1 class="text-3xl font-bold text-foreground-900">Articles</h1>
 		<div class="grid grid-cols-1 gap-8 md:gap-6">
